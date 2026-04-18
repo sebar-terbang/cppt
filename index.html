@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C++ Production Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0f;
+    --surface: #161617;
+    --surface2: #1e1e20;
+    --border: #2a2a2d;
+    --border2: #333336;
+    --text: #e8e8e6;
+    --muted: #888884;
+    --dim: #555552;
+    --accent: #c8f565;
+    --accent-dim: #8aad3a;
+    --accent-bg: #1a2209;
+    --phase1: #5EB5F5;
+    --phase2: #f5a623;
+    --phase3: #a78bfa;
+    --phase4: #34d399;
+    --phase5: #f87171;
+    --phase6: #fb923c;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: var(--bg);
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+  .header h1 {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .progress-summary {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 14px;
+  }
+  .progress-track {
+    flex: 1; height: 3px;
+    background: var(--border2);
+    border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* MAIN */
+  .main { padding: 16px 20px 80px; max-width: 640px; margin: 0 auto; }
+
+  /* PHASE */
+  .phase {
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    transition: border-color 0.2s;
+  }
+  .phase.has-progress { border-color: var(--border2); }
+
+  .phase-header {
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    -webkit-user-select: none; user-select: none;
+  }
+  .phase-header:active { background: var(--surface2); }
+
+  .phase-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    min-width: 20px;
+  }
+
+  .phase-info { flex: 1; min-width: 0; }
+  .phase-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .phase-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .phase-right {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+    flex-shrink: 0;
+  }
+  .phase-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .phase-bar {
+    width: 40px; height: 2px;
+    background: var(--border2); border-radius: 1px; overflow: hidden;
+  }
+  .phase-bar-fill {
+    height: 100%; border-radius: 1px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+  .chevron {
+    font-size: 10px; color: var(--dim);
+    transition: transform 0.25s ease;
+    margin-left: 4px;
+  }
+  .phase.open .chevron { transform: rotate(180deg); }
+
+  .phase-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .phase.open .phase-body { display: block; }
+
+  /* SECTIONS */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+    text-transform: uppercase;
+    padding: 14px 0 8px;
+  }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    -webkit-user-select: none; user-select: none;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li:active { opacity: 0.7; }
+
+  .check-box {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border2);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease;
+    background: transparent;
+  }
+  .check-box.done {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .check-box.done::after {
+    content: '';
+    width: 4px; height: 7px;
+    border-right: 1.5px solid #0e0e0f;
+    border-bottom: 1.5px solid #0e0e0f;
+    transform: rotate(45deg) translateY(-1px);
+    display: block;
+  }
+
+  .check-content { flex: 1; min-width: 0; }
+  .check-title {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.4;
+    transition: color 0.15s;
+  }
+  .check-title.done { color: var(--dim); text-decoration: line-through; }
+  .check-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.5;
+    transition: color 0.15s;
+  }
+  .check-desc.done { color: var(--dim); }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 3px;
+  }
+  .tag-core { background: #1a1a0a; color: #c8f565; border: 1px solid #3a4a10; }
+  .tag-key  { background: #0d1a2a; color: #5EB5F5; border: 1px solid #1a3050; }
+  .tag-hard { background: #1f0d0d; color: #f87171; border: 1px solid #4a1a1a; }
+
+  /* MILESTONE */
+  .milestone {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--accent-bg);
+    border: 1px solid #2d3f0d;
+    border-radius: 8px;
+  }
+  .milestone-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  .milestone-text {
+    font-size: 13px;
+    color: #a8d44a;
+    line-height: 1.5;
+  }
+
+  /* SOURCES */
+  .sources {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .sources-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .source-item {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .source-item:last-child { border-bottom: none; }
+  .source-type {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+    min-width: 30px;
+  }
+  .source-name { color: var(--text); }
+  .source-note { color: var(--muted); font-size: 12px; }
+
+  /* PRIORITY NOTE */
+  .priority-note {
+    margin-top: 10px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .priority-note h3 {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .priority-list { list-style: none; }
+  .priority-list li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .priority-list li:last-child { border-bottom: none; }
+  .p-rank {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    min-width: 16px;
+  }
+  .p-name { color: var(--text); flex: 1; }
+  .p-note { font-size: 12px; color: var(--muted); }
+
+  /* TOTAL */
+  .total-bar {
+    margin-top: 10px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .total-label { font-size: 13px; color: var(--muted); }
+  .total-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="logo">C++ // ROADMAP</span>
+  </div>
+  <h1>From Basic to<br>Production Grade</h1>
+  <p>6 phase · perception engineering track</p>
+  <div class="progress-summary">
+    <div class="progress-track"><div class="progress-fill" id="total-fill"></div></div>
+    <span class="progress-label" id="total-label">0 / 0</span>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- PHASE 1 -->
+<div class="phase" id="phase-0">
+  <div class="phase-header" onclick="togglePhase(0)">
+    <span class="phase-num">01</span>
+    <div class="phase-info">
+      <div class="phase-name">OOP & Modern C++ Mindset</div>
+      <div class="phase-sub">4–6 minggu</div>
+    </div>
+    <div class="phase-right">
+      <span class="phase-count" id="count-0">0/0</span>
+      <div class="phase-bar"><div class="phase-bar-fill" id="bar-0" style="background:var(--phase1)"></div></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="phase-body">
+    <div class="section-label">OOP Dasar</div>
+    <ul class="checklist" id="list-0-0">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Class & struct — pahami bedanya di C++</div><div class="check-desc">Bukan kayak Java/Python. Struct dan class hampir sama, bedanya cuma default access.</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Constructor & destructor</div><div class="check-desc">Default constructor, parameterized constructor, destructor lifecycle.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Copy constructor & copy assignment</div><div class="check-desc">Kapan compiler auto-generate, kapan harus tulis sendiri.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Access specifiers: public, private, protected</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">this pointer</div><div class="check-desc">Apa itu, kapan dipakai, kenapa ada.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Inheritance & virtual functions</div><div class="check-desc">Base class, derived class, vtable, dynamic dispatch.</div></div><span class="tag tag-key">key</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Abstract class & pure virtual</div><div class="check-desc">Interface pattern di C++.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Operator overloading</div><div class="check-desc">+, *, ==, <<, []. Penting buat math types seperti Vector3D.</div></div></li>
+    </ul>
+    <div class="section-label">Modern C++ (C++11 ke atas)</div>
+    <ul class="checklist" id="list-0-1">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">auto keyword</div><div class="check-desc">Kapan pakai, kapan justru bikin code lebih susah dibaca.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Range-based for loop</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">nullptr vs NULL</div><div class="check-desc">Kenapa nullptr lebih aman secara type.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">const correctness</div><div class="check-desc">const method, const parameter, const variable. Bangun kebiasaan ini dari awal.</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">enum class vs enum</div><div class="check-desc">Scoped enum, type safety, kenapa selalu pakai enum class.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Initializer lists {}</div><div class="check-desc">Uniform initialization syntax, narrowing conversion prevention.</div></div></li>
+    </ul>
+    <div class="milestone">
+      <div class="milestone-label">✦ Milestone</div>
+      <div class="milestone-text">Bikin class <code style="background:#2a3a10;padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">Vector3D</code> lengkap: constructor, operator overload (+, *, dot product), const method yang benar, dan bisa di-print dengan operator &lt;&lt;.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="phase" id="phase-1">
+  <div class="phase-header" onclick="togglePhase(1)">
+    <span class="phase-num">02</span>
+    <div class="phase-info">
+      <div class="phase-name">Memory & Resource Management</div>
+      <div class="phase-sub">4–6 minggu · paling kritis</div>
+    </div>
+    <div class="phase-right">
+      <span class="phase-count" id="count-1">0/0</span>
+      <div class="phase-bar"><div class="phase-bar-fill" id="bar-1" style="background:var(--phase2)"></div></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="phase-body">
+    <div class="section-label">Stack vs Heap</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Kapan object di stack, kapan di heap</div><div class="check-desc">Bukan hafal aturan — harus intuitif ngerti lifetime-nya.</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Object lifetime & scope</div><div class="check-desc">Destructor dipanggil kapan, apa yang terjadi saat scope berakhir.</div></div></li>
+    </ul>
+    <div class="section-label">Raw Pointer — pahami sebelum ditinggalkan</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">new dan delete</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Pointer arithmetic</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Dangling pointer, double free, memory leak</div><div class="check-desc">Harus bisa identify dan reproduce bug-bug ini secara sadar.</div></div><span class="tag tag-hard">hard</span></li>
+    </ul>
+    <div class="section-label">Smart Pointers — ini yang dipakai di production</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">unique_ptr — ownership tunggal</div><div class="check-desc">Paling sering dipakai. Zero overhead dibanding raw pointer.</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">shared_ptr — shared ownership</div><div class="check-desc">Ada reference counting cost. Jangan pakai sembarangan.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">weak_ptr — break circular reference</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Kapan pakai mana</div><div class="check-desc">Ini judgment call yang harus jadi insting, bukan lookup.</div></div><span class="tag tag-key">key</span></li>
+    </ul>
+    <div class="section-label">RAII — filosofi inti C++</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Resource Acquisition Is Initialization</div><div class="check-desc">Semua resource (memory, file, mutex, GPU buffer) harus auto-cleanup via destructor.</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Kenapa destructor itu powerful</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Bikin class yang RAII-compliant</div></div></li>
+    </ul>
+    <div class="section-label">Move Semantics</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">lvalue vs rvalue — intuitif, bukan definisi</div></div><span class="tag tag-hard">hard</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Move constructor & move assignment</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::move — kapan dan kenapa</div><div class="check-desc">std::move bukan "pindah" data, tapi cast ke rvalue reference.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">noexcept pada move operations</div><div class="check-desc">Penting untuk performa — STL containers bergantung pada ini.</div></div></li>
+    </ul>
+    <div class="milestone">
+      <div class="milestone-label">✦ Milestone</div>
+      <div class="milestone-text">Bikin class <code style="background:#2a3a10;padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">Buffer</code> yang manage heap memory sendiri, RAII-compliant, punya move constructor, dan zero memory leak saat diverifikasi pakai AddressSanitizer.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 3 -->
+<div class="phase" id="phase-2">
+  <div class="phase-header" onclick="togglePhase(2)">
+    <span class="phase-num">03</span>
+    <div class="phase-info">
+      <div class="phase-name">STL & Standard Library Fluency</div>
+      <div class="phase-sub">3–4 minggu</div>
+    </div>
+    <div class="phase-right">
+      <span class="phase-count" id="count-2">0/0</span>
+      <div class="phase-bar"><div class="phase-bar-fill" id="bar-2" style="background:var(--phase3)"></div></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="phase-body">
+    <div class="section-label">Containers — tau trade-off, bukan cuma cara pakai</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">vector — default choice, kenapa</div><div class="check-desc">Cache-friendly, contiguous memory. Ini container pertama yang harus di-reach.</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">array — fixed size, zero overhead</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">deque, list — kapan lebih baik dari vector</div><div class="check-desc">Jarang, tapi harus tau kapan.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">unordered_map vs map</div><div class="check-desc">Hash O(1) vs tree O(log n). Implikasi performa dan memory.</div></div><span class="tag tag-key">key</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">set, unordered_set</div></div></li>
+    </ul>
+    <div class="section-label">Iterators</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Iterator categories</div><div class="check-desc">Input, forward, bidirectional, random access — beda kapabilitas.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">begin(), end(), cbegin(), cend()</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Iterator invalidation</div><div class="check-desc">Sumber bug yang sering ga kedetect. Kapan vector invalidate iterator-nya.</div></div><span class="tag tag-hard">hard</span></li>
+    </ul>
+    <div class="section-label">Algorithms</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::sort, std::find, std::find_if</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::transform, std::for_each</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::copy, std::move (range version)</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::accumulate, std::reduce</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::remove_if + erase idiom</div><div class="check-desc">Erase-remove idiom — pattern yang muncul terus di production code.</div></div></li>
+    </ul>
+    <div class="section-label">String & String View</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::string operations</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::string_view — view tanpa copy</div><div class="check-desc">Kapan ini menggantikan const std::string&. Penting untuk performa.</div></div><span class="tag tag-key">key</span></li>
+    </ul>
+    <div class="milestone">
+      <div class="milestone-label">✦ Milestone</div>
+      <div class="milestone-text">Implement pipeline yang baca data sensor (vector), filter pakai <code style="background:#2a3a10;padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">std::remove_if</code>, transform pakai <code style="background:#2a3a10;padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">std::transform</code> — tanpa satu pun raw loop yang tidak perlu.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 4 -->
+<div class="phase" id="phase-3">
+  <div class="phase-header" onclick="togglePhase(3)">
+    <span class="phase-num">04</span>
+    <div class="phase-info">
+      <div class="phase-name">Templates & Generic Programming</div>
+      <div class="phase-sub">4–5 minggu</div>
+    </div>
+    <div class="phase-right">
+      <span class="phase-count" id="count-3">0/0</span>
+      <div class="phase-bar"><div class="phase-bar-fill" id="bar-3" style="background:var(--phase4)"></div></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="phase-body">
+    <div class="section-label">Template Dasar</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Function templates</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Class templates</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Template specialization</div><div class="check-desc">Full specialization dan partial specialization.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Template argument deduction</div></div></li>
+    </ul>
+    <div class="section-label">Modern Template Features</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Variadic templates</div><div class="check-desc">Template dengan jumlah argumen tidak tetap.</div></div><span class="tag tag-hard">hard</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Fold expressions</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">if constexpr</div><div class="check-desc">Compile-time branching. Menggantikan banyak SFINAE use case.</div></div><span class="tag tag-key">key</span></li>
+    </ul>
+    <div class="section-label">Concepts (C++20) — standar baru</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Apa itu concept dan kenapa ada</div><div class="check-desc">Compile-time constraints yang readable. Error message jadi manusiawi.</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Built-in concepts: std::integral, std::floating_point, std::same_as</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Bikin concept sendiri</div></div></li>
+    </ul>
+    <div class="section-label">Type Traits</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::is_same, std::is_integral, std::is_arithmetic</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::enable_if — pahami walau udah digantikan concepts</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::conditional</div></div></li>
+    </ul>
+    <div class="milestone">
+      <div class="milestone-label">✦ Milestone</div>
+      <div class="milestone-text">Bikin generic <code style="background:#2a3a10;padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">CircularBuffer&lt;T, N&gt;</code> compile-time sized, dengan concept constraint bahwa T harus trivially copyable.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 5 -->
+<div class="phase" id="phase-4">
+  <div class="phase-header" onclick="togglePhase(4)">
+    <span class="phase-num">05</span>
+    <div class="phase-info">
+      <div class="phase-name">Concurrency</div>
+      <div class="phase-sub">5–6 minggu · langsung relevan ke sensor fusion</div>
+    </div>
+    <div class="phase-right">
+      <span class="phase-count" id="count-4">0/0</span>
+      <div class="phase-bar"><div class="phase-bar-fill" id="bar-4" style="background:var(--phase5)"></div></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="phase-body">
+    <div class="section-label">Threading Dasar</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::thread — create, join, detach</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Kenapa detach itu berbahaya</div><div class="check-desc">Detached thread bisa outlive object yang di-capture. Sumber crash yang susah di-debug.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Thread lifetime dan race condition</div></div></li>
+    </ul>
+    <div class="section-label">Synchronization</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::mutex dan std::lock_guard</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::unique_lock — lebih fleksibel dari lock_guard</div><div class="check-desc">Bisa unlock manual, dibutuhkan untuk condition_variable.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::condition_variable</div><div class="check-desc">Untuk producer-consumer pattern. Muncul terus di perception pipeline.</div></div><span class="tag tag-key">key</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Deadlock — cara identify dan hindari</div><div class="check-desc">Lock ordering, try_lock, std::scoped_lock untuk multiple mutex.</div></div><span class="tag tag-hard">hard</span></li>
+    </ul>
+    <div class="section-label">Atomic Operations</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::atomic&lt;T&gt;</div><div class="check-desc">Lock-free untuk tipe sederhana. Dipakai banyak untuk flag antar thread.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Memory ordering: relaxed, acquire/release, seq_cst</div><div class="check-desc">Ini yang bikin orang pusing. Mulai dari seq_cst, optimasi nanti.</div></div><span class="tag tag-hard">hard</span></li>
+    </ul>
+    <div class="section-label">Higher-Level Concurrency</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::async dan std::future</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::promise</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Thread pool — konsep dan implementasi sederhana</div><div class="check-desc">Belum ada di standard library — harus implement sendiri atau pakai library.</div></div><span class="tag tag-key">key</span></li>
+    </ul>
+    <div class="milestone">
+      <div class="milestone-label">✦ Milestone</div>
+      <div class="milestone-text">Bikin producer-consumer system: satu thread produce data kamera, satu thread proses, pakai queue + mutex + condition_variable. Zero race condition saat dijalankan dengan ThreadSanitizer.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE 6 -->
+<div class="phase" id="phase-5">
+  <div class="phase-header" onclick="togglePhase(5)">
+    <span class="phase-num">06</span>
+    <div class="phase-info">
+      <div class="phase-name">Performance & Production Habits</div>
+      <div class="phase-sub">Ongoing dari phase 3 ke atas</div>
+    </div>
+    <div class="phase-right">
+      <span class="phase-count" id="count-5">0/0</span>
+      <div class="phase-bar"><div class="phase-bar-fill" id="bar-5" style="background:var(--phase6)"></div></div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="phase-body">
+    <div class="section-label">Performance-Aware Coding</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Cache locality — kenapa akses sequential lebih cepat</div><div class="check-desc">Data yang contiguous di memory = cache hits. Ini beda drastis di hot path.</div></div><span class="tag tag-key">key</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">False sharing di multi-threading</div><div class="check-desc">Dua thread nulis ke variable berbeda tapi satu cache line = bottleneck.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">std::span — view ke memory yang sudah ada</div><div class="check-desc">Zero-copy. Menggantikan raw pointer + size di function signature.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Pass by value vs reference vs move — decision framework</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Avoid unnecessary allocation di hot path</div></div></li>
+    </ul>
+    <div class="section-label">Build & Tooling</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">CMake — standar industri, wajib</div><div class="check-desc">CMakeLists.txt, targets, dependencies, install rules.</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Compiler flags: -O2, -Wall, -Wextra, -std=c++20</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Godbolt — liat assembly output dari code lo</div><div class="check-desc">Ngebangun intuisi tentang apa yang compiler lakukan. Pakai ini untuk verify optimization.</div></div></li>
+    </ul>
+    <div class="section-label">Sanitizers — wajib dari awal</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">AddressSanitizer (-fsanitize=address)</div><div class="check-desc">Detect memory error: out-of-bounds, use-after-free, leak.</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">ThreadSanitizer (-fsanitize=thread)</div><div class="check-desc">Detect race condition. Pakai ini setiap milestone concurrency.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">UBSanitizer (-fsanitize=undefined)</div><div class="check-desc">Catch undefined behavior: overflow integer, null deref, dll.</div></div></li>
+    </ul>
+    <div class="section-label">Testing & Code Quality</div>
+    <ul class="checklist">
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Google Test (gtest) — unit testing</div></div><span class="tag tag-core">core</span></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Test structure: Arrange, Act, Assert</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">clang-format — formatting otomatis</div><div class="check-desc">Jangan debat style manual. Setup sekali, jalankan otomatis.</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">clang-tidy — static analysis</div></div></li>
+      <li onclick="toggle(this)"><div class="check-box"></div><div class="check-content"><div class="check-title">Baca C++ Core Guidelines</div><div class="check-desc">isocpp.github.io/CppCoreGuidelines — ini rules yang dipakai di Tesla, Google, dll.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- SUMBER -->
+<div class="sources">
+  <div class="sources-title">Sumber belajar</div>
+  <div class="source-item"><span class="source-type">buku</span><div><div class="source-name">A Tour of C++ — Stroustrup</div><div class="source-note">Mulai dari sini. Tipis, modern, langsung ke inti.</div></div></div>
+  <div class="source-item"><span class="source-type">buku</span><div><div class="source-name">Effective Modern C++ — Scott Meyers</div><div class="source-note">Baca setelah phase 2. Bible-nya modern C++.</div></div></div>
+  <div class="source-item"><span class="source-type">buku</span><div><div class="source-name">C++ Concurrency in Action — Anthony Williams</div><div class="source-note">Untuk phase 5. Paling komprehensif.</div></div></div>
+  <div class="source-item"><span class="source-type">web</span><div><div class="source-name">cppreference.com</div><div class="source-note">Dokumentasi paling akurat. Jadiin reflex.</div></div></div>
+  <div class="source-item"><span class="source-type">YT</span><div><div class="source-name">C++ Weekly — Jason Turner</div><div class="source-note">Tips production C++ yang singkat dan padat.</div></div></div>
+  <div class="source-item"><span class="source-type">tool</span><div><div class="source-name">Compiler Explorer (godbolt.org)</div><div class="source-note">Liat apa yang compiler generate. Bangun intuisi performa.</div></div></div>
+</div>
+
+<!-- PRIORITY -->
+<div class="priority-note">
+  <h3>Urutan prioritas kalau waktu terbatas</h3>
+  <ul class="priority-list">
+    <li><span class="p-rank">1</span><span class="p-name">Memory Management</span><span class="p-note">non-negotiable</span></li>
+    <li><span class="p-rank">2</span><span class="p-name">Concurrency</span><span class="p-note">langsung relevan sensor fusion</span></li>
+    <li><span class="p-rank">3</span><span class="p-name">OOP</span><span class="p-note">baca codebase orang</span></li>
+    <li><span class="p-rank">4</span><span class="p-name">STL</span><span class="p-note">produktivitas sehari-hari</span></li>
+    <li><span class="p-rank">5</span><span class="p-name">Templates</span><span class="p-note">contribute ke level lebih dalam</span></li>
+    <li><span class="p-rank">6</span><span class="p-name">Performance Habits</span><span class="p-note">bangun paralel dari phase 3</span></li>
+  </ul>
+</div>
+
+<div class="total-bar">
+  <span class="total-label">Estimasi total waktu</span>
+  <span class="total-val">9–12 bulan @ 1–2 jam/hari</span>
+</div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'cpp_roadmap_v1';
+
+function saveState() {
+  const state = {};
+  document.querySelectorAll('.checklist li').forEach((li, i) => {
+    state[i] = li.querySelector('.check-box').classList.contains('done');
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  try {
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    document.querySelectorAll('.checklist li').forEach((li, i) => {
+      if (state[i]) applyDone(li, true);
+    });
+  } catch(e) {}
+}
+
+function applyDone(li, done) {
+  const box = li.querySelector('.check-box');
+  const title = li.querySelector('.check-title');
+  const desc = li.querySelector('.check-desc');
+  if (done) {
+    box.classList.add('done');
+    title && title.classList.add('done');
+    desc && desc.classList.add('done');
+  } else {
+    box.classList.remove('done');
+    title && title.classList.remove('done');
+    desc && desc.classList.remove('done');
+  }
+}
+
+function toggle(li) {
+  const isDone = li.querySelector('.check-box').classList.contains('done');
+  applyDone(li, !isDone);
+  saveState();
+  updateProgress();
+}
+
+function togglePhase(i) {
+  const phase = document.getElementById('phase-' + i);
+  phase.classList.toggle('open');
+}
+
+function updateProgress() {
+  const allItems = document.querySelectorAll('.checklist li');
+  const total = allItems.length;
+  const done = document.querySelectorAll('.check-box.done').length;
+
+  document.getElementById('total-fill').style.width = total ? Math.round(done/total*100) + '%' : '0%';
+  document.getElementById('total-label').textContent = done + ' / ' + total;
+
+  document.querySelectorAll('.phase').forEach((phase, i) => {
+    const items = phase.querySelectorAll('.checklist li');
+    const pDone = phase.querySelectorAll('.check-box.done').length;
+    const pTotal = items.length;
+    const pct = pTotal ? Math.round(pDone/pTotal*100) : 0;
+
+    const bar = document.getElementById('bar-' + i);
+    const count = document.getElementById('count-' + i);
+    if (bar) bar.style.width = pct + '%';
+    if (count) count.textContent = pDone + '/' + pTotal;
+    if (pDone > 0) phase.classList.add('has-progress');
+    else phase.classList.remove('has-progress');
+  });
+}
+
+loadState();
+updateProgress();
+</script>
+</body>
+</html>
